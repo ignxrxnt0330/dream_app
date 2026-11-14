@@ -131,11 +131,13 @@ class _HomeScreenState extends State<HomeScreen> {
   List<CustomNavigationBarAction> get actions => [
         CustomNavigationBarAction(
             action: (BuildContext context) {
+              setState(() => _isSearching = false);
               context.read<DreamHomeBloc>().add(const RefreshDreams());
             },
             always: false),
         CustomNavigationBarAction(
           action: (BuildContext context) {
+              setState(() => _isSearching = false);
             var calendarBloc = context.read<DreamCalendarBloc>();
             calendarBloc.add(const FetchBracket());
             calendarBloc.add(const FetchDates());
@@ -150,12 +152,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ignoreRoute: true),
         CustomNavigationBarAction(
           action: (BuildContext context) {
+              setState(() => _isSearching = false);
             final int bracket = context.read<DreamStatsBloc>().state.bracket;
             context.read<DreamStatsBloc>().add(FetchStats(bracket: bracket));
           },
         ),
         CustomNavigationBarAction(
             action: (BuildContext context) {
+              setState(() => _isSearching = false);
               context.read<AppConfigBloc>().add(CheckDreamHash());
             },
             always: false),
