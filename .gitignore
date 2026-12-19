@@ -133,3 +133,6 @@ app.*.map.json
 lib/l10n/app_localizations*
 lib/domain/entities/dream/dream.g.dart
 Session.vim
+
+windows/*
+linux/*
