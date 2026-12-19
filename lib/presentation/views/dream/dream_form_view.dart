@@ -308,6 +308,17 @@ class _DescriptionRowState extends State<_DescriptionRow> {
               }
               justCompleted = false;
 
+              // stops completing without tapping
+              final cursor = controller.selection.baseOffset;
+              if (completing &&
+                  (cursor < 0 ||
+                      !controller.text
+                          .substring(0, cursor)
+                          .contains(RegExp(r'@\S{2,}$')))) {
+                setState(() => completing = false);
+                _scrollToCursor();
+              }
+
               if (widget.controller.text != controller.text) {
                 widget.controller.text = controller.text;
                 widget.save();
