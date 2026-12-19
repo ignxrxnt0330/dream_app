@@ -165,10 +165,23 @@ class _DescriptionRowState extends State<_DescriptionRow> {
   FocusNode? descriptionFocusNode;
   TextEditingController? _lastController;
   bool justCompleted = false;
+  bool completing = false;
 
   @override
   void initState() {
     super.initState();
+  }
+
+  void _scrollToCursor() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final editable = descriptionFocusNode?.context
+          ?.findAncestorStateOfType<EditableTextState>();
+      final controller = _lastController;
+      if (editable == null || controller == null) return;
+      final selection = controller.selection;
+      if (!selection.isValid) return;
+      editable.bringIntoView(selection.extent);
+    });
   }
 
   @override
@@ -184,6 +197,8 @@ class _DescriptionRowState extends State<_DescriptionRow> {
             triggerEnd: " ",
             minimumRequiredCharacters: 2,
             optionsViewBuilder: (context, autocompleteQuery, _) {
+              completing = true;
+              _scrollToCursor();
               String query = autocompleteQuery.query.toLowerCase();
 
               Map<String, double> namesMap = {};
@@ -243,6 +258,8 @@ class _DescriptionRowState extends State<_DescriptionRow> {
                                 MultiTriggerAutocomplete.of(context);
                             autocomplete.acceptAutocompleteOption(name);
                             justCompleted = true;
+                            completing = false;
+                            _scrollToCursor();
                           });
                     },
                     itemCount: namesMap.length,
@@ -314,8 +331,8 @@ class _DescriptionRowState extends State<_DescriptionRow> {
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            minLines: 5,
-            maxLines: 20,
+            minLines: completing ? 2 : 5,
+            maxLines: completing ? 2 : 20,
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return localizations.empty;
